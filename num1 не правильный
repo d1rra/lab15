@@ -1,0 +1,47 @@
+input('Нажмите и отправьте любой символ, чтобы начать')
+print('Игра Началась')
+print('У тебя есть 100 Очков здоровья (НР). За каждую ловушку будет отниматься по 10,а за врага на пути будет отнимматся по 50 НР')
+
+import random
+size = 5
+cells = ['0', '1', 'л', 'м', 'ф', 'з', 'н']
+grid = ['1'] * (size * size)
+edge = []
+for i in range(size):
+    edge += [i, size*(size - 1)+i, size*i, i*size+(size - 1)]
+edge = list(set(edge))
+
+start_pos = random.choice(edge)
+grid[start_pos] = 'Н'
+finish_pos = random.choice(edge)
+grid[finish_pos] = 'Ф'
+path = [start_pos]
+current = start_pos
+
+while current != finish_pos:
+    r, c = divmod(current, size)
+
+    move = []
+    if r > 0: move.append(current - size)
+    if r < size - 1: move.append(current + size)
+    if c > 0: move.append(current - 1)
+    if c < size - 1: move.append(current + 1)
+
+    def distance_to_finish(x):
+        return abs(x - finish_pos)
+    if move:
+        current = min(move, key=distance_to_finish)
+        if current not in path:
+            path.append(current)
+
+for p in path:
+    if grid[p] not in ('Н', 'Ф'):
+        grid[p] = random.choice(['0', 'м'])
+for i in range(size * size):
+    if grid[i] == '1':
+        grid[i] = random.choice(cells)
+
+print('Лабиринт: ')
+for i in range(0, size * size, size):
+    print(' '.join(grid[i:i+size]))
+
